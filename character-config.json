@@ -1,0 +1,55 @@
+{
+  "version": "1.1",
+  "designReference": "Kirby expression principles; original wooden-toy shapes, not copied artwork",
+  "rules": {
+    "face": "mouthless",
+    "eyes": "flat matte painted texture",
+    "eyeColor": "#211d1b",
+    "eyeSpacingPx": 364,
+    "baseEyeCenters": [
+      330,
+      694
+    ],
+    "baseY": 386,
+    "consistentSpacing": true
+  },
+  "expressions": {
+    "neutral": {
+      "shape": "oval",
+      "width": 36,
+      "height": 62
+    },
+    "curious": {
+      "shape": "attentive",
+      "width": [
+        43,
+        37
+      ],
+      "height": [
+        65,
+        59
+      ],
+      "gazeX": 16,
+      "gazeY": -9,
+      "highlight": false
+    },
+    "thinking": {
+      "shape": "one-open-one-lidded",
+      "openWidth": 36,
+      "openHeight": 60,
+      "lidHeight": 29,
+      "gazeX": 9,
+      "gazeY": -9
+    },
+    "happy": {
+      "shape": "soft-arcs"
+    },
+    "surprised": {
+      "shape": "round",
+      "radius": 52
+    },
+    "sleepy": {
+      "shape": "low-curves"
+    }
+  }
+}
