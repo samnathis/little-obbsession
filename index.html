@@ -29,8 +29,32 @@ function eyeOval(x,y,w=36,h=62){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*
 function eyeDot(x,y,r=35){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function smileEye(x,y,flip=1){ctx.beginPath();ctx.moveTo(x-48,y+17);ctx.bezierCurveTo(x-25,y-40,x+20,y-43,x+49,y+16);ctx.lineWidth=23;ctx.lineCap='round';ctx.stroke()}
 function sleepyEye(x,y){ctx.beginPath();ctx.moveTo(x-49,y);ctx.quadraticCurveTo(x,y+24,x+49,y-2);ctx.lineWidth=18;ctx.lineCap='round';ctx.stroke()}
-function curiousEye(x,y,left){if(left){eyeDot(x,y,40);ctx.beginPath();ctx.moveTo(x-48,y-87);ctx.quadraticCurveTo(x,y-111,x+48,y-88);ctx.lineWidth=12;ctx.stroke()}else{eyeOval(x,y+11,29,54)}}
-function thinkingEye(x,y,left){ctx.save();ctx.translate(x,y);ctx.rotate(left?-.23:.19);ctx.beginPath();if(left){ctx.moveTo(-38,-38);ctx.quadraticCurveTo(0,-58,35,-30);ctx.lineTo(26,34);ctx.quadraticCurveTo(-4,52,-31,25)}else{ctx.moveTo(-38,-22);ctx.quadraticCurveTo(0,-49,38,-27);ctx.lineTo(28,37);ctx.quadraticCurveTo(0,48,-31,25)}ctx.closePath();ctx.fill();ctx.restore()}
+// Curious: two open, asymmetrical eyes looking toward the same discovery.
+// Thinking: offset, upward-looking pupils with gently lowered angular lids.
+function curiousEye(x,y,left){
+ctx.save();ctx.translate(x,y);
+if(left){ctx.beginPath();ctx.ellipse(0,-5,43,55,-.10,0,Math.PI*2);ctx.fill()}
+else{ctx.beginPath();ctx.ellipse(0,2,34,47,.12,0,Math.PI*2);ctx.fill()}
+ctx.restore();
+}
+function thinkingEye(x,y,left){
+ctx.save();ctx.translate(x,y);
+if(left){
+// A compact, tilted teardrop, like an eye glancing upward in thought.
+ctx.rotate(-.18);ctx.beginPath();ctx.moveTo(-35,-22);
+ctx.bezierCurveTo(-17,-46,18,-45,34,-20);
+ctx.bezierCurveTo(31,8,18,37,0,38);
+ctx.bezierCurveTo(-23,33,-38,7,-35,-22);ctx.fill();
+}else{
+// The partner eye is deliberately narrower and slightly higher.
+ctx.rotate(.12);ctx.beginPath();ctx.moveTo(-33,-15);
+ctx.quadraticCurveTo(-5,-40,31,-18);
+ctx.quadraticCurveTo(37,3,21,25);
+ctx.quadraticCurveTo(-4,37,-27,19);
+ctx.quadraticCurveTo(-39,6,-33,-15);ctx.fill();
+}
+ctx.restore();
+}
 function expression(v){
 ctx.clearRect(0,0,1024,768);ctx.fillStyle='#211d1b';ctx.strokeStyle='#211d1b';
 for(let i=0;i<2;i++){const x=i===0?330:694,y=386;
@@ -38,8 +62,8 @@ switch(v){
 case 'happy':smileEye(x,y);break;
 case 'surprised':eyeDot(x,y,52);break;
 case 'sleepy':sleepyEye(x,y);break;
-case 'curious':curiousEye(x,y,i===0);break;
-case 'thinking':thinkingEye(x,y,i===0);break;
+case 'curious':curiousEye(x+24,y+(i===0?-17:5),i===0);break;
+case 'thinking':thinkingEye(x+17,y+(i===0?-17:-27),i===0);break;
 default:eyeOval(x,y);break;
 }}
 faceTexture.needsUpdate=true;
