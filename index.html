@@ -25,50 +25,52 @@ faceTexture.colorSpace=THREE.SRGBColorSpace;faceTexture.anisotropy=renderer.capa
 const faceMaterial=new THREE.MeshBasicMaterial({map:faceTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide});
 const facePlane=new THREE.Mesh(new THREE.PlaneGeometry(1.85,1.40),faceMaterial);
 facePlane.position.set(0,-.08,.762);facePlane.renderOrder=3;group.add(facePlane);
-function eyeOval(x,y,w=36,h=62){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()}
-function eyeDot(x,y,r=35){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function smileEye(x,y,flip=1){ctx.beginPath();ctx.moveTo(x-48,y+17);ctx.bezierCurveTo(x-25,y-40,x+20,y-43,x+49,y+16);ctx.lineWidth=23;ctx.lineCap='round';ctx.stroke()}
-function sleepyEye(x,y){ctx.beginPath();ctx.moveTo(x-49,y);ctx.quadraticCurveTo(x,y+24,x+49,y-2);ctx.lineWidth=18;ctx.lineCap='round';ctx.stroke()}
-// Curious: two open, asymmetrical eyes looking toward the same discovery.
-// Thinking: offset, upward-looking pupils with gently lowered angular lids.
-function curiousEye(x,y,left){
-ctx.save();ctx.translate(x,y);
-if(left){ctx.beginPath();ctx.ellipse(0,-5,43,55,-.10,0,Math.PI*2);ctx.fill()}
-else{ctx.beginPath();ctx.ellipse(0,2,34,47,.12,0,Math.PI*2);ctx.fill()}
-ctx.restore();
+// C01 facial design system v1.1: coherent eye spacing and six hand-drawn silhouettes.
+// Read the shared character configuration so future eye tuning is data-driven.
+const fallbackConfig={"version":"1.1","designReference":"Kirby expression principles; original wooden-toy shapes, not copied artwork","rules":{"face":"mouthless","eyes":"flat matte painted texture","eyeColor":"#211d1b","eyeSpacingPx":364,"baseEyeCenters":[330,694],"baseY":386,"consistentSpacing":true},"expressions":{"neutral":{"shape":"oval","width":36,"height":62},"curious":{"shape":"attentive","width":[43,37],"height":[65,59],"gazeX":16,"gazeY":-9,"highlight":false},"thinking":{"shape":"one-open-one-lidded","openWidth":36,"openHeight":60,"lidHeight":29,"gazeX":9,"gazeY":-9},"happy":{"shape":"soft-arcs"},"surprised":{"shape":"round","radius":52},"sleepy":{"shape":"low-curves"}}};
+let characterConfig=fallbackConfig;
+function oval(x,y,w,h){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()}
+function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function arcEye(x,y,sleepy=false){
+ ctx.beginPath();ctx.moveTo(x-46,y+(sleepy?-3:13));
+ ctx.quadraticCurveTo(x,y+(sleepy?22:-42),x+46,y+(sleepy?-3:13));
+ ctx.lineWidth=sleepy?18:21;ctx.lineCap='round';ctx.stroke();
 }
-function thinkingEye(x,y,left){
-ctx.save();ctx.translate(x,y);
-if(left){
-// A compact, tilted teardrop, like an eye glancing upward in thought.
-ctx.rotate(-.18);ctx.beginPath();ctx.moveTo(-35,-22);
-ctx.bezierCurveTo(-17,-46,18,-45,34,-20);
-ctx.bezierCurveTo(31,8,18,37,0,38);
-ctx.bezierCurveTo(-23,33,-38,7,-35,-22);ctx.fill();
-}else{
-// The partner eye is deliberately narrower and slightly higher.
-ctx.rotate(.12);ctx.beginPath();ctx.moveTo(-33,-15);
-ctx.quadraticCurveTo(-5,-40,31,-18);
-ctx.quadraticCurveTo(37,3,21,25);
-ctx.quadraticCurveTo(-4,37,-27,19);
-ctx.quadraticCurveTo(-39,6,-33,-15);ctx.fill();
-}
-ctx.restore();
+function halfLiddedEye(x,y,width=39,height=29){
+ // Rounded lower silhouette with a flat, gently sloped upper lid.
+ ctx.beginPath();ctx.moveTo(x-width,y-8);
+ ctx.quadraticCurveTo(x,y-22,x+width,y-8);
+ ctx.bezierCurveTo(x+width+3,y+height,x+width*.5,y+height+16,x,y+height+15);
+ ctx.bezierCurveTo(x-width*.5,y+height+16,x-width-3,y+height,x-width,y-8);
+ ctx.closePath();ctx.fill();
 }
 function expression(v){
-ctx.clearRect(0,0,1024,768);ctx.fillStyle='#211d1b';ctx.strokeStyle='#211d1b';
-for(let i=0;i<2;i++){const x=i===0?330:694,y=386;
-switch(v){
-case 'happy':smileEye(x,y);break;
-case 'surprised':eyeDot(x,y,52);break;
-case 'sleepy':sleepyEye(x,y);break;
-case 'curious':curiousEye(x+24,y+(i===0?-17:5),i===0);break;
-case 'thinking':thinkingEye(x+17,y+(i===0?-17:-27),i===0);break;
-default:eyeOval(x,y);break;
-}}
-faceTexture.needsUpdate=true;
+ const cfg=characterConfig.expressions[v]||characterConfig.expressions.neutral;
+ ctx.clearRect(0,0,1024,768);ctx.fillStyle=characterConfig.rules.eyeColor;ctx.strokeStyle=characterConfig.rules.eyeColor;
+ const centers=characterConfig.rules.baseEyeCenters,y=characterConfig.rules.baseY;
+ centers.forEach((baseX,i)=>{
+  const left=i===0;
+  switch(cfg.shape){
+   case 'attentive':
+    // Both eyes face the same way; small width difference gives personality.
+    oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.width[i],cfg.height[i]);break;
+   case 'one-open-one-lidded':
+    if(left)oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.openWidth,cfg.openHeight);
+    else halfLiddedEye(baseX+cfg.gazeX,y+cfg.gazeY+8,39,cfg.lidHeight);
+    break;
+   case 'soft-arcs':arcEye(baseX,y);break;
+   case 'round':dot(baseX,y,cfg.radius);break;
+   case 'low-curves':arcEye(baseX,y,true);break;
+   default:oval(baseX,y,cfg.width,cfg.height);
+  }
+ });
+ faceTexture.needsUpdate=true;
 }
 expression('neutral');
+fetch('./character-config.json',{cache:'no-store'})
+ .then(r=>{if(!r.ok)throw Error('config unavailable');return r.json()})
+ .then(cfg=>{if(cfg.expressions&&cfg.rules){characterConfig=cfg;expression(document.getElementById('expression').value)}})
+ .catch(err=>console.warn('Using built-in character configuration:',err.message));
 document.getElementById('expression').onchange=e=>expression(e.target.value);
 document.getElementById('hairColor').oninput=e=>hair.color.set(e.target.value);
 document.getElementById('woodColor').oninput=e=>wood.color.set(e.target.value);
