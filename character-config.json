@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "designReference": "Kirby expression principles; original wooden-toy shapes, not copied artwork",
   "rules": {
     "face": "mouthless",
@@ -11,7 +11,9 @@
       694
     ],
     "baseY": 386,
-    "consistentSpacing": true
+    "consistentSpacing": true,
+    "hair": "flat painted regions only; no separate cap or raised geometry",
+    "hairColor": "#6a402f"
   },
   "expressions": {
     "neutral": {
@@ -20,27 +22,15 @@
       "height": 62
     },
     "curious": {
-      "shape": "attentive-cutout",
-      "width": [
-        43,
-        40
-      ],
-      "height": [
-        62,
-        60
-      ],
-      "gazeX": 0,
-      "gazeY": -4,
-      "pupilOffsetX": 13,
-      "pupilOffsetY": -9
+      "shape": "wide-almond",
+      "gaze": "right",
+      "asymmetry": "slight",
+      "description": "open almond/rounded wedge outlines with dark pupils"
     },
     "thinking": {
-      "shape": "thoughtful-lid",
-      "openWidth": 39,
-      "openHeight": 60,
-      "lidHeight": 29,
-      "gazeX": 5,
-      "gazeY": -8
+      "shape": "comma-and-lid",
+      "gaze": "up",
+      "description": "one comma-like eye and one short half-moon eye"
     },
     "happy": {
       "shape": "soft-arcs"
@@ -54,9 +44,8 @@
     }
   },
   "designNotes": [
-    "Eye silhouettes should read at thumbnail size",
-    "Curious uses matched open eyes with a common directional pupil cutout",
-    "Thinking uses one open eye and one smooth half-lidded eye, no angular teardrops",
-    "Hair is one flowing painted hairline over a shallow fitted cap, not stacked blocks"
+    "Expressions must use genuinely different drawn contours, not resized ovals",
+    "Hair is drawn on the same front-face texture as eyes, with painted top and side regions",
+    "Keep rigid squared wooden head silhouette"
   ]
 }
