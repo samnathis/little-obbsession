@@ -13,83 +13,88 @@ const group=new THREE.Group();scene.add(group);
 const wood=new THREE.MeshStandardMaterial({color:'#eac69c',roughness:.87}),hair=new THREE.MeshStandardMaterial({color:'#6a402f',roughness:.94});
 function rounded(w,h,d,r,mat){const shape=new THREE.Shape(),x=-w/2,y=-h/2;shape.moveTo(x+r,y);shape.lineTo(x+w-r,y);shape.quadraticCurveTo(x+w,y,x+w,y+r);shape.lineTo(x+w,y+h-r);shape.quadraticCurveTo(x+w,y+h,x+w-r,y+h);shape.lineTo(x+r,y+h);shape.quadraticCurveTo(x,y+h,x,y+h-r);shape.lineTo(x,y+r);shape.quadraticCurveTo(x,y,x+r,y);const g=new THREE.ExtrudeGeometry(shape,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,steps:1,curveSegments:4});g.translate(0,0,-(d-2*r)/2);return new THREE.Mesh(g,mat)}
 const head=rounded(2.15,2.1,1.5,.22,wood);group.add(head);
-// A fitted low-profile cap with a single uninterrupted swept hairline.
-// The face-facing painted silhouette avoids the previous stacked-block look.
-const cap=rounded(2.14,.55,1.48,.16,hair);cap.position.y=.81;group.add(cap);
-const hairline=new THREE.Shape();
-hairline.moveTo(-1.045,.91);
-hairline.lineTo(1.045,.91);
-hairline.lineTo(1.045,.48);
-hairline.bezierCurveTo(.81,.55,.66,.59,.48,.61);
-hairline.bezierCurveTo(.20,.62,-.01,.48,-.24,.39);
-hairline.bezierCurveTo(-.50,.29,-.79,.34,-1.045,.47);
-hairline.lineTo(-1.045,.91);
-const hairFront=new THREE.Mesh(new THREE.ShapeGeometry(hairline,24),hair);
-hairFront.position.z=.775;hairFront.renderOrder=2;group.add(hairFront);
-// Sprite-inspired painted facial expressions. Each preset is independently drawn,
-// not a stretched oval. One transparent face texture prevents floating-eye seams.
-const faceCanvas=document.createElement('canvas');faceCanvas.width=1024;faceCanvas.height=768;
+// Hair is PAINT on the original block head, not separate geometry.
+const faceCanvas=document.createElement('canvas');faceCanvas.width=1024;faceCanvas.height=1024;
 const ctx=faceCanvas.getContext('2d'),faceTexture=new THREE.CanvasTexture(faceCanvas);
 faceTexture.colorSpace=THREE.SRGBColorSpace;faceTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-const faceMaterial=new THREE.MeshBasicMaterial({map:faceTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide});
-const facePlane=new THREE.Mesh(new THREE.PlaneGeometry(1.85,1.40),faceMaterial);
-facePlane.position.set(0,-.08,.762);facePlane.renderOrder=3;group.add(facePlane);
-// C01 facial design system v1.1: coherent eye spacing and six hand-drawn silhouettes.
-// Read the shared character configuration so future eye tuning is data-driven.
-const fallbackConfig={"version":"1.2","designReference":"Kirby expression principles; original wooden-toy shapes, not copied artwork","rules":{"face":"mouthless","eyes":"flat matte painted texture","eyeColor":"#211d1b","eyeSpacingPx":364,"baseEyeCenters":[330,694],"baseY":386,"consistentSpacing":true},"expressions":{"neutral":{"shape":"oval","width":36,"height":62},"curious":{"shape":"attentive-cutout","width":[43,40],"height":[62,60],"gazeX":0,"gazeY":-4,"pupilOffsetX":13,"pupilOffsetY":-9},"thinking":{"shape":"thoughtful-lid","openWidth":39,"openHeight":60,"lidHeight":29,"gazeX":5,"gazeY":-8},"happy":{"shape":"soft-arcs"},"surprised":{"shape":"round","radius":52},"sleepy":{"shape":"low-curves"}},"designNotes":["Eye silhouettes should read at thumbnail size","Curious uses matched open eyes with a common directional pupil cutout","Thinking uses one open eye and one smooth half-lidded eye, no angular teardrops","Hair is one flowing painted hairline over a shallow fitted cap, not stacked blocks"]};
-let characterConfig=fallbackConfig;
-function oval(x,y,w,h){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()}
-function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function arcEye(x,y,sleepy=false){
- ctx.beginPath();ctx.moveTo(x-46,y+(sleepy?-3:13));
- ctx.quadraticCurveTo(x,y+(sleepy?22:-42),x+46,y+(sleepy?-3:13));
- ctx.lineWidth=sleepy?18:21;ctx.lineCap='round';ctx.stroke();
+const faceMaterial=new THREE.MeshBasicMaterial({map:faceTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+const facePlane=new THREE.Mesh(new THREE.PlaneGeometry(2.08,2.04),faceMaterial);
+facePlane.position.z=.754;facePlane.renderOrder=3;group.add(facePlane);
+// Flat painted top and side patches, no extruded cap or fringe.
+const paintMaterial=new THREE.MeshBasicMaterial({color:'#6a402f',side:THREE.DoubleSide});
+const topPaint=new THREE.Mesh(new THREE.PlaneGeometry(1.73,1.12),paintMaterial);
+topPaint.rotation.x=-Math.PI/2;topPaint.position.set(0,1.054,0);group.add(topPaint);
+for(const sign of [-1,1]){
+ const sidePaint=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.37),paintMaterial);
+ sidePaint.rotation.y=sign*Math.PI/2;sidePaint.position.set(sign*1.078,.77,0);
+ group.add(sidePaint);
 }
-function halfLiddedEye(x,y,width=39,height=29){
- // Rounded lower silhouette with a flat, gently sloped upper lid.
- ctx.beginPath();ctx.moveTo(x-width,y-8);
- ctx.quadraticCurveTo(x,y-22,x+width,y-8);
- ctx.bezierCurveTo(x+width+3,y+height,x+width*.5,y+height+16,x,y+height+15);
- ctx.bezierCurveTo(x-width*.5,y+height+16,x-width-3,y+height,x-width,y-8);
- ctx.closePath();ctx.fill();
+const fallbackConfig={"version":"1.3","designReference":"Kirby expression principles; original wooden-toy shapes, not copied artwork","rules":{"face":"mouthless","eyes":"flat matte painted texture","eyeColor":"#211d1b","eyeSpacingPx":364,"baseEyeCenters":[330,694],"baseY":386,"consistentSpacing":true,"hair":"flat painted regions only; no separate cap or raised geometry","hairColor":"#6a402f"},"expressions":{"neutral":{"shape":"oval","width":36,"height":62},"curious":{"shape":"wide-almond","gaze":"right","asymmetry":"slight","description":"open almond/rounded wedge outlines with dark pupils"},"thinking":{"shape":"comma-and-lid","gaze":"up","description":"one comma-like eye and one short half-moon eye"},"happy":{"shape":"soft-arcs"},"surprised":{"shape":"round","radius":52},"sleepy":{"shape":"low-curves"}},"designNotes":["Expressions must use genuinely different drawn contours, not resized ovals","Hair is drawn on the same front-face texture as eyes, with painted top and side regions","Keep rigid squared wooden head silhouette"]};
+let characterConfig=fallbackConfig;
+function paintHair(){
+ ctx.save();ctx.fillStyle=document.getElementById('hairColor').value;
+ // Painted swept silhouette: no rectangular hair chunks or raised seams.
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1024,0);ctx.lineTo(1024,235);
+ ctx.bezierCurveTo(900,205,822,220,745,252);
+ ctx.bezierCurveTo(630,290,570,291,470,258);
+ ctx.bezierCurveTo(375,220,309,246,245,301);
+ ctx.bezierCurveTo(169,359,89,339,0,289);
+ ctx.closePath();ctx.fill();ctx.restore();
+}
+function eyeShape(type,x,y,i){
+ ctx.save();ctx.translate(x,y);ctx.fillStyle=characterConfig.rules.eyeColor;ctx.strokeStyle=characterConfig.rules.eyeColor;
+ ctx.lineCap='round';ctx.lineJoin='round';
+ switch(type){
+ case 'wide-almond':
+  // True open almond / softened kite contour, with a directional dark pupil.
+  ctx.beginPath();ctx.moveTo(-52,1);ctx.bezierCurveTo(-32,-47,20,-56,51,-4);
+  ctx.bezierCurveTo(28,49,-23,57,-52,1);ctx.closePath();
+  ctx.lineWidth=12;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(13,-3,20,30,-.12,0,Math.PI*2);ctx.fill();
+  break;
+ case 'comma-and-lid':
+  if(i===0){
+   // Asymmetric comma/bean shape looking upward, not an oval.
+   ctx.beginPath();ctx.moveTo(-35,-22);
+   ctx.bezierCurveTo(-24,-56,25,-59,41,-27);
+   ctx.bezierCurveTo(51,-2,30,32,11,36);
+   ctx.bezierCurveTo(17,11,4,-2,-15,6);
+   ctx.bezierCurveTo(-32,13,-43,-3,-35,-22);ctx.closePath();ctx.fill();
+  }else{
+   // One partially lowered eyelid, shaped like a shallow half-moon.
+   ctx.beginPath();ctx.moveTo(-48,-5);
+   ctx.quadraticCurveTo(0,-37,46,-8);
+   ctx.quadraticCurveTo(38,28,1,33);
+   ctx.quadraticCurveTo(-36,26,-48,-5);ctx.fill();
+  }
+  break;
+ case 'soft-arcs':
+  ctx.beginPath();ctx.moveTo(-45,22);ctx.quadraticCurveTo(0,-45,45,22);
+  ctx.lineWidth=22;ctx.stroke();break;
+ case 'round':
+  ctx.beginPath();ctx.arc(0,0,51,0,Math.PI*2);ctx.fill();break;
+ case 'low-curves':
+  ctx.beginPath();ctx.moveTo(-48,0);ctx.quadraticCurveTo(0,28,48,0);
+  ctx.lineWidth=19;ctx.stroke();break;
+ default:
+  ctx.beginPath();ctx.ellipse(0,0,36,62,0,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
 }
 function expression(v){
+ ctx.clearRect(0,0,1024,1024);paintHair();
  const cfg=characterConfig.expressions[v]||characterConfig.expressions.neutral;
- ctx.clearRect(0,0,1024,768);ctx.fillStyle=characterConfig.rules.eyeColor;ctx.strokeStyle=characterConfig.rules.eyeColor;
- const centers=characterConfig.rules.baseEyeCenters,y=characterConfig.rules.baseY;
- centers.forEach((baseX,i)=>{
-  const left=i===0;
-  switch(cfg.shape){
-   case 'attentive-cutout':
-    oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.width[i],cfg.height[i]);
-    // A tiny cream inset reads as shared gaze, not glossy eyeballs.
-    ctx.save();ctx.globalCompositeOperation='destination-out';oval(baseX+cfg.pupilOffsetX,y+cfg.pupilOffsetY,10,15);ctx.restore();break;
-   case 'thoughtful-lid':
-    if(left)oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.openWidth,cfg.openHeight);
-    else halfLiddedEye(baseX+cfg.gazeX,y+cfg.gazeY+8,39,cfg.lidHeight);
-    break;
-   case 'attentive':
-    // Both eyes face the same way; small width difference gives personality.
-    oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.width[i],cfg.height[i]);break;
-   case 'one-open-one-lidded':
-    if(left)oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.openWidth,cfg.openHeight);
-    else halfLiddedEye(baseX+cfg.gazeX,y+cfg.gazeY+8,39,cfg.lidHeight);
-    break;
-   case 'soft-arcs':arcEye(baseX,y);break;
-   case 'round':dot(baseX,y,cfg.radius);break;
-   case 'low-curves':arcEye(baseX,y,true);break;
-   default:oval(baseX,y,cfg.width,cfg.height);
-  }
- });
+ const centers=characterConfig.rules.baseEyeCenters;
+ centers.forEach((x,i)=>eyeShape(cfg.shape,x,555,i));
  faceTexture.needsUpdate=true;
 }
 expression('neutral');
 fetch('./character-config.json',{cache:'no-store'})
  .then(r=>{if(!r.ok)throw Error('config unavailable');return r.json()})
- .then(cfg=>{if(cfg.expressions&&cfg.rules){characterConfig=cfg;expression(document.getElementById('expression').value)}})
+ .then(c=>{if(c.expressions&&c.rules){characterConfig=c;expression(document.getElementById('expression').value)}})
  .catch(err=>console.warn('Using built-in character configuration:',err.message));
 document.getElementById('expression').onchange=e=>expression(e.target.value);
-document.getElementById('hairColor').oninput=e=>hair.color.set(e.target.value);
+document.getElementById('hairColor').oninput=e=>{paintMaterial.color.set(e.target.value);expression(document.getElementById('expression').value)};
 document.getElementById('woodColor').oninput=e=>wood.color.set(e.target.value);
 const views={front:[0,.25,6],three:[3,.8,5.2],side:[6,.25,0],back:[0,.25,-6]};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{camera.position.set(...views[b.dataset.view]);controls.update()});
 document.getElementById('save').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='C01-head-study.png';a.click()};
