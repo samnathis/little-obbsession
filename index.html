@@ -12,13 +12,21 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x9b7657,2));const key=new THREE.Di
 const group=new THREE.Group();scene.add(group);
 const wood=new THREE.MeshStandardMaterial({color:'#eac69c',roughness:.87}),hair=new THREE.MeshStandardMaterial({color:'#6a402f',roughness:.94});
 function rounded(w,h,d,r,mat){const shape=new THREE.Shape(),x=-w/2,y=-h/2;shape.moveTo(x+r,y);shape.lineTo(x+w-r,y);shape.quadraticCurveTo(x+w,y,x+w,y+r);shape.lineTo(x+w,y+h-r);shape.quadraticCurveTo(x+w,y+h,x+w-r,y+h);shape.lineTo(x+r,y+h);shape.quadraticCurveTo(x,y+h,x,y+h-r);shape.lineTo(x,y+r);shape.quadraticCurveTo(x,y,x+r,y);const g=new THREE.ExtrudeGeometry(shape,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,steps:1,curveSegments:4});g.translate(0,0,-(d-2*r)/2);return new THREE.Mesh(g,mat)}
-const head=rounded(2.15,2.1,1.5,.17,wood);group.add(head);
-const cap=rounded(2.2,.58,1.58,.15,hair);cap.position.y=.78;group.add(cap);
-const fringe=rounded(1.05,.35,.12,.09,hair);fringe.position.set(-.47,.53,.81);fringe.rotation.z=-.13;group.add(fringe);
-const sideHair=rounded(.25,.8,1.53,.1,hair);sideHair.position.set(-1.03,.48,0);group.add(sideHair);
-const eyes=[];const eyeMat=new THREE.MeshStandardMaterial({color:'#24201e',roughness:1});
-for(const x of [-.42,.42]){const eye=new THREE.Mesh(new THREE.CircleGeometry(.12,32),eyeMat);eye.position.set(x,.04,.775);group.add(eye);eyes.push(eye)}
-function expression(v){eyes.forEach((eye,i)=>{eye.scale.set(1,1,1);eye.position.y=.04;if(v==='happy')eye.scale.y=.4;if(v==='surprised')eye.scale.set(.8,1.65,1);if(v==='sleepy')eye.scale.y=.24;if(v==='curious'){eye.position.y=i===0?.08:-.04}if(v==='thinking'){eye.position.y=i===0?.10:-.06;eye.scale.y=i===0?.8:1}})}
+const head=rounded(2.15,2.1,1.5,.22,wood);group.add(head);
+// Hair is one close-fitting carved shell with a low, soft swept hairline.
+const cap=rounded(2.19,.65,1.53,.19,hair);cap.position.y=.76;group.add(cap);
+const sweep=rounded(1.28,.30,.075,.085,hair);sweep.position.set(-.35,.49,.767);sweep.rotation.z=-.13;group.add(sweep);
+const temple=rounded(.18,.47,1.40,.08,hair);temple.position.set(-1.005,.53,0);group.add(temple);
+// Matte, painted oval eyes: flush with the front, not raised beads.
+const eyes=[],eyeMat=new THREE.MeshBasicMaterial({color:'#211d1b',side:THREE.DoubleSide,depthWrite:false});
+for(const x of [-.40,.40]){const eye=new THREE.Mesh(new THREE.CircleGeometry(1,48),eyeMat);eye.position.set(x,.015,.756);eye.scale.set(.105,.16,1);eye.renderOrder=2;group.add(eye);eyes.push(eye)}
+function expression(v){eyes.forEach((eye,i)=>{eye.scale.set(.105,.16,1);eye.position.set(i===0?-.40:.40,.015,.756);eye.rotation.z=0;
+if(v==='happy'){eye.scale.y=.075;eye.position.y=-.005}
+if(v==='surprised'){eye.scale.set(.125,.205,1)}
+if(v==='sleepy'){eye.scale.y=.048;eye.position.y=-.015}
+if(v==='curious'){eye.position.y=i===0?.075:-.015;eye.rotation.z=i===0?.12:-.08}
+if(v==='thinking'){eye.position.y=i===0?.055:-.045;eye.rotation.z=i===0?.14:-.12}
+})}
 document.getElementById('expression').onchange=e=>expression(e.target.value);
 document.getElementById('hairColor').oninput=e=>hair.color.set(e.target.value);
 document.getElementById('woodColor').oninput=e=>wood.color.set(e.target.value);
