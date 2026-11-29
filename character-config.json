@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "designReference": "Kirby expression principles; original wooden-toy shapes, not copied artwork",
   "rules": {
     "face": "mouthless",
@@ -20,26 +20,27 @@
       "height": 62
     },
     "curious": {
-      "shape": "attentive",
+      "shape": "attentive-cutout",
       "width": [
         43,
-        37
+        40
       ],
       "height": [
-        65,
-        59
+        62,
+        60
       ],
-      "gazeX": 16,
-      "gazeY": -9,
-      "highlight": false
+      "gazeX": 0,
+      "gazeY": -4,
+      "pupilOffsetX": 13,
+      "pupilOffsetY": -9
     },
     "thinking": {
-      "shape": "one-open-one-lidded",
-      "openWidth": 36,
+      "shape": "thoughtful-lid",
+      "openWidth": 39,
       "openHeight": 60,
       "lidHeight": 29,
-      "gazeX": 9,
-      "gazeY": -9
+      "gazeX": 5,
+      "gazeY": -8
     },
     "happy": {
       "shape": "soft-arcs"
@@ -51,5 +52,11 @@
     "sleepy": {
       "shape": "low-curves"
     }
-  }
+  },
+  "designNotes": [
+    "Eye silhouettes should read at thumbnail size",
+    "Curious uses matched open eyes with a common directional pupil cutout",
+    "Thinking uses one open eye and one smooth half-lidded eye, no angular teardrops",
+    "Hair is one flowing painted hairline over a shallow fitted cap, not stacked blocks"
+  ]
 }
