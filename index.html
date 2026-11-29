@@ -13,10 +13,19 @@ const group=new THREE.Group();scene.add(group);
 const wood=new THREE.MeshStandardMaterial({color:'#eac69c',roughness:.87}),hair=new THREE.MeshStandardMaterial({color:'#6a402f',roughness:.94});
 function rounded(w,h,d,r,mat){const shape=new THREE.Shape(),x=-w/2,y=-h/2;shape.moveTo(x+r,y);shape.lineTo(x+w-r,y);shape.quadraticCurveTo(x+w,y,x+w,y+r);shape.lineTo(x+w,y+h-r);shape.quadraticCurveTo(x+w,y+h,x+w-r,y+h);shape.lineTo(x+r,y+h);shape.quadraticCurveTo(x,y+h,x,y+h-r);shape.lineTo(x,y+r);shape.quadraticCurveTo(x,y,x+r,y);const g=new THREE.ExtrudeGeometry(shape,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,steps:1,curveSegments:4});g.translate(0,0,-(d-2*r)/2);return new THREE.Mesh(g,mat)}
 const head=rounded(2.15,2.1,1.5,.22,wood);group.add(head);
-// Hair is one close-fitting carved shell with a low, soft swept hairline.
-const cap=rounded(2.19,.65,1.53,.19,hair);cap.position.y=.76;group.add(cap);
-const sweep=rounded(1.28,.30,.075,.085,hair);sweep.position.set(-.35,.49,.767);sweep.rotation.z=-.13;group.add(sweep);
-const temple=rounded(.18,.47,1.40,.08,hair);temple.position.set(-1.005,.53,0);group.add(temple);
+// A fitted low-profile cap with a single uninterrupted swept hairline.
+// The face-facing painted silhouette avoids the previous stacked-block look.
+const cap=rounded(2.14,.55,1.48,.16,hair);cap.position.y=.81;group.add(cap);
+const hairline=new THREE.Shape();
+hairline.moveTo(-1.045,.91);
+hairline.lineTo(1.045,.91);
+hairline.lineTo(1.045,.48);
+hairline.bezierCurveTo(.81,.55,.66,.59,.48,.61);
+hairline.bezierCurveTo(.20,.62,-.01,.48,-.24,.39);
+hairline.bezierCurveTo(-.50,.29,-.79,.34,-1.045,.47);
+hairline.lineTo(-1.045,.91);
+const hairFront=new THREE.Mesh(new THREE.ShapeGeometry(hairline,24),hair);
+hairFront.position.z=.775;hairFront.renderOrder=2;group.add(hairFront);
 // Sprite-inspired painted facial expressions. Each preset is independently drawn,
 // not a stretched oval. One transparent face texture prevents floating-eye seams.
 const faceCanvas=document.createElement('canvas');faceCanvas.width=1024;faceCanvas.height=768;
@@ -27,7 +36,7 @@ const facePlane=new THREE.Mesh(new THREE.PlaneGeometry(1.85,1.40),faceMaterial);
 facePlane.position.set(0,-.08,.762);facePlane.renderOrder=3;group.add(facePlane);
 // C01 facial design system v1.1: coherent eye spacing and six hand-drawn silhouettes.
 // Read the shared character configuration so future eye tuning is data-driven.
-const fallbackConfig={"version":"1.1","designReference":"Kirby expression principles; original wooden-toy shapes, not copied artwork","rules":{"face":"mouthless","eyes":"flat matte painted texture","eyeColor":"#211d1b","eyeSpacingPx":364,"baseEyeCenters":[330,694],"baseY":386,"consistentSpacing":true},"expressions":{"neutral":{"shape":"oval","width":36,"height":62},"curious":{"shape":"attentive","width":[43,37],"height":[65,59],"gazeX":16,"gazeY":-9,"highlight":false},"thinking":{"shape":"one-open-one-lidded","openWidth":36,"openHeight":60,"lidHeight":29,"gazeX":9,"gazeY":-9},"happy":{"shape":"soft-arcs"},"surprised":{"shape":"round","radius":52},"sleepy":{"shape":"low-curves"}}};
+const fallbackConfig={"version":"1.2","designReference":"Kirby expression principles; original wooden-toy shapes, not copied artwork","rules":{"face":"mouthless","eyes":"flat matte painted texture","eyeColor":"#211d1b","eyeSpacingPx":364,"baseEyeCenters":[330,694],"baseY":386,"consistentSpacing":true},"expressions":{"neutral":{"shape":"oval","width":36,"height":62},"curious":{"shape":"attentive-cutout","width":[43,40],"height":[62,60],"gazeX":0,"gazeY":-4,"pupilOffsetX":13,"pupilOffsetY":-9},"thinking":{"shape":"thoughtful-lid","openWidth":39,"openHeight":60,"lidHeight":29,"gazeX":5,"gazeY":-8},"happy":{"shape":"soft-arcs"},"surprised":{"shape":"round","radius":52},"sleepy":{"shape":"low-curves"}},"designNotes":["Eye silhouettes should read at thumbnail size","Curious uses matched open eyes with a common directional pupil cutout","Thinking uses one open eye and one smooth half-lidded eye, no angular teardrops","Hair is one flowing painted hairline over a shallow fitted cap, not stacked blocks"]};
 let characterConfig=fallbackConfig;
 function oval(x,y,w,h){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()}
 function dot(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
@@ -51,6 +60,14 @@ function expression(v){
  centers.forEach((baseX,i)=>{
   const left=i===0;
   switch(cfg.shape){
+   case 'attentive-cutout':
+    oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.width[i],cfg.height[i]);
+    // A tiny cream inset reads as shared gaze, not glossy eyeballs.
+    ctx.save();ctx.globalCompositeOperation='destination-out';oval(baseX+cfg.pupilOffsetX,y+cfg.pupilOffsetY,10,15);ctx.restore();break;
+   case 'thoughtful-lid':
+    if(left)oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.openWidth,cfg.openHeight);
+    else halfLiddedEye(baseX+cfg.gazeX,y+cfg.gazeY+8,39,cfg.lidHeight);
+    break;
    case 'attentive':
     // Both eyes face the same way; small width difference gives personality.
     oval(baseX+cfg.gazeX,y+cfg.gazeY,cfg.width[i],cfg.height[i]);break;
